@@ -2,6 +2,8 @@
 
 Check whether a Juju charm supports your Juju version **before** you deploy it.
 
+**Try it in your browser:** https://charm-juju-compatibility-checker.vercel.app
+
 ## Why I built this
 
 I tried to deploy a charm and only found out afterwards that it didn't support my version of Juju. The information was on Charmhub all along, inside each revision's `assumes` rules, but I couldn't find a quick way to check it up front. So I built one.
@@ -11,14 +13,16 @@ I tried to deploy a charm and only found out afterwards that it didn't support m
 You need Python 3.
 
 ```bash
-git clone https://github.com/snehassan/will-it-deploy.git
-cd will-it-deploy
+git clone https://github.com/snehassan/charm-juju-compatibility-checker.git
+cd charm-juju-compatibility-checker
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
 ## Use
+
+### In the terminal
 
 Give it a charm name and your Juju version:
 
@@ -43,10 +47,20 @@ Stable channels that work: 16/stable, 14/stable
 The same charm on Juju 4.0.0 gets no `YES` at all, and the output ends with:
 
 ```
-No channel is confirmed to work with Juju 4.0.0
+No stable channel is confirmed to work with Juju 4.0.0
 ```
 
 Each line shows the answer, the revision number, and the channels that point to that revision. Results come from Charmhub at the time you run it, so yours may differ.
+
+### In the browser
+
+Use the [live version](https://charm-juju-compatibility-checker.vercel.app), or run the web page yourself:
+
+```bash
+python app.py
+```
+
+Then open http://localhost:8000.
 
 ## What the answers mean
 
@@ -66,7 +80,10 @@ Each line shows the answer, the revision number, and the channels that point to 
 |---|---|
 | `rules.py` | Compares versions and checks rules |
 | `charmhub.py` | Gets data from Charmhub |
-| `main.py` | Joins the two and prints the answer |
+| `checker.py` | Joins the two and gives an answer for each revision |
+| `main.py` | The terminal version |
+| `app.py` | The web version, built with Flask |
+| `templates/index.html` | The web page |
 | `test_rules.py` | Tests for `rules.py` |
 
 ## Limits
