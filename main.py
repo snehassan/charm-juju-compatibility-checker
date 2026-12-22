@@ -36,6 +36,20 @@ for entry in channels:
     channel = entry["channel"]
     name = f"{channel['track']}/{channel['risk']}"
     revisions.setdefault(number, []).append(name)
+good = []
 for number, names in revisions.items():
     metadata = get_metadata(charm_id, number)
-    print(get_verdict(metadata, juju), number, ", ".join(names))
+    verdict = get_verdict(metadata, juju)
+    print(verdict, number, ", ".join(names))
+    if verdict == "YES":
+        good.extend(names)
+
+stable = [name for name in good if name.endswith("stable")]
+
+print()
+if stable:
+    print(f"Best pick: {stable[0]}")
+elif good:
+    print(f"No stable channel fits, but you could test {good[0]}")
+else:
+    print(f"No channel is confirmed to work with Juju {args.juju}")
