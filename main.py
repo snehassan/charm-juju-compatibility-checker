@@ -1,6 +1,8 @@
 #joins the two and prints the answer
 
 import argparse
+import sys
+import urllib.error
 from rules import parse_version, rule_passes
 from charmhub import get_channels, get_metadata
 
@@ -17,9 +19,17 @@ parser = argparse.ArgumentParser(description="Will this charm deploy?")
 parser.add_argument("charm")
 parser.add_argument("--juju", required=True)
 args = parser.parse_args()
-juju = parse_version(args.juju)
+try:
+    juju = parse_version(args.juju)
+except ValueError:
+    sys.exit(f"'{args.juju}' is not a Juju version. Try something like 3.6.0")
 
-charm_id, channels = get_channels(args.charm)
+try:
+    charm_id, channels = get_channels(args.charm)
+except urllib.error.HTTPError as error:
+    if error.code == 404:
+        sys.exit(f"No charm called '{args.charm}' on Charmhub.")
+    sys.exit(f"Charmhub had a problem: {error}")
 revisions = {}
 for entry in channels:
     number = entry["revision"]["revision"]
