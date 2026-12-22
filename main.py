@@ -48,7 +48,9 @@ stable = [name for name in good if name.endswith("stable")]
 
 print()
 if stable:
-    print(f"Best pick: {stable[0]}")
+    if stable:
+        choices = list(dict.fromkeys(stable))
+    print(f"Stable channels that work: {', '.join(choices)}")
 elif good:
     print(f"No stable channel fits, but you could test {good[0]}")
 else:
