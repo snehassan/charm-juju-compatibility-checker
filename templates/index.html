@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Will it deploy?</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 48px auto; padding: 0 20px; color: #222; line-height: 1.5; }
+    form { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin: 24px 0; }
+    label { display: grid; gap: 4px; flex: 1 1 180px; font-size: 14px; }
+    input, button { font: inherit; padding: 10px 12px; border: 1px solid #888; border-radius: 6px; }
+    button { background: #222; color: white; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #ddd; vertical-align: top; }
+    .YES { color: #146c2e; font-weight: 600; }
+    .NO { color: #b3261e; font-weight: 600; }
+    .UNKNOWN { color: #6b5500; font-weight: 600; }
+    .error { color: #b3261e; }
+  </style>
+</head>
+<body>
+  <h1>Will it deploy?</h1>
+  <p>Check if a charm supports your Juju version before you deploy it.</p>
+
+  <form onsubmit="this.querySelector('button').textContent = 'Checking...'">
+    <label>Charm name
+      <input name="charm" value="{{ charm }}" placeholder="postgresql-k8s" required>
+    </label>
+    <label>Juju version
+      <input name="juju" value="{{ version }}" placeholder="3.6.0" required>
+    </label>
+    <button>Check</button>
+  </form>
+
+  {% if error %}
+    <p class="error">{{ error }}</p>
+  {% endif %}
+
+  {% if results %}
+    {% if stable %}
+      <h2>Stable channels that work: {{ stable | join(", ") }}</h2>
+    {% else %}
+      <h2>No stable channel is confirmed to work with Juju {{ version }}</h2>
+    {% endif %}
+
+    <table>
+      <tr><th>Answer</th><th>Revision</th><th>Channels</th></tr>
+      {% for result in results %}
+        <tr>
+          <td class="{{ result.verdict }}">{{ result.verdict }}</td>
+          <td>{{ result.revision }}</td>
+          <td>{{ result.channels | join(", ") }}</td>
+        </tr>
+      {% endfor %}
+    </table>
+    <p>UNKNOWN means the charm lists no rules, so Juju will just try it.</p>
+  {% endif %}
+</body>
+</html>

@@ -3,12 +3,13 @@
 import json
 import urllib.request
 import yaml
+import urllib.parse
 
 API = "https://api.charmhub.io/v2/charms"
 
 
 def get_channels(charm):
-    url = f"{API}/info/{charm}?fields=channel-map"
+    url = f"{API}/info/{urllib.parse.quote(charm)}?fields=channel-map"
     with urllib.request.urlopen(url) as response:
         info = json.load(response)
     return info["id"], info["channel-map"]
