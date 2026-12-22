@@ -8,20 +8,40 @@ API = "https://api.charmhub.io/v2/charms"
 
 
 def get_channels(charm):
-    # 1. open f"{API}/info/{charm}?fields=channel-map"
-    # 2. load the JSON
-    # 3. return the charm's id and its "channel-map" list
-    pass
+    url = f"{API}/info/{charm}?fields=channel-map"
+    with urllib.request.urlopen(url) as response:
+        info = json.load(response)
+    return info["id"], info["channel-map"]
+
 
 
 def get_metadata(charm_id, revision):
-    # 1. build the request body as a dict (same as the second curl command)
-    # 2. POST it to f"{API}/refresh"
-    # 3. take results[0]["charm"]["metadata-yaml"]
-    # 4. return yaml.safe_load(...) of that text
-    pass
+    body = {
+        "context": [],
+        "actions": [{
+            "action": "download",
+            "instance-key": "1",
+            "id": charm_id,
+            "revision": revision,
+        }],
+        "fields": ["metadata-yaml", "revision"],
+    }
+    request = urllib.request.Request(
+        f"{API}/refresh",
+        data=json.dumps(body).encode(),
+        headers={"Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(request) as response:
+        reply = json.load(response)
+    text = reply["results"][0]["charm"]["metadata-yaml"]
+    return yaml.safe_load(text)
 
 
 if __name__ == "__main__":
     charm_id, channels = get_channels("postgresql-k8s")
     print(charm_id, len(channels))
+    metadata = get_metadata(charm_id, 957)
+    print(metadata["assumes"])
+    for entry in channels:
+        channel = entry["channel"]
+        print(channel["track"], channel["risk"], entry["revision"]["revision"])
