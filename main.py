@@ -4,8 +4,28 @@ import argparse
 from rules import parse_version, rule_passes
 from charmhub import get_channels, get_metadata
 
-# 1. read the charm name and --juju with argparse
-# 2. call get_channels
-# 3. for each different revision, call get_metadata
-# 4. no "assumes" -> UNKNOWN, all rules pass -> YES, otherwise NO
-# 5. print the verdict, channel and revision
+
+def get_verdict(metadata, juju):
+    rules = metadata.get("assumes")
+    if not rules:
+        return "UNKNOWN"
+    if all(rule_passes(r, juju) for r in rules):
+        return "YES"
+    return "NO"
+
+parser = argparse.ArgumentParser(description="Will this charm deploy?")
+parser.add_argument("charm")
+parser.add_argument("--juju", required=True)
+args = parser.parse_args()
+juju = parse_version(args.juju)
+
+charm_id, channels = get_channels(args.charm)
+revisions = {}
+for entry in channels:
+    number = entry["revision"]["revision"]
+    channel = entry["channel"]
+    name = f"{channel['track']}/{channel['risk']}"
+    revisions.setdefault(number, []).append(name)
+for number, names in revisions.items():
+    metadata = get_metadata(charm_id, number)
+    print(get_verdict(metadata, juju), number, ", ".join(names))
