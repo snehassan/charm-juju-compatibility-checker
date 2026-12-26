@@ -1,4 +1,5 @@
-from doctor import find_issues, read_version_error
+from doctor import diagnose, find_issues, read_version_error
+
 
 def ids(text):
     return [issue["id"] for issue in find_issues(text)]
@@ -44,3 +45,8 @@ ERROR failed to deploy charm "postgresql-k8s"'''
 
 def test_other_errors_are_not_version_errors():
     assert read_version_error("my cat sat on the keyboard") is None
+
+def test_diagnose_includes_version_issue(monkeypatch):
+    monkeypatch.setattr("doctor.stable_channels", lambda charm, version: ["16/stable"])
+    error = 'model has version 4.1.0\nERROR failed to deploy charm "postgresql-k8s"'
+    assert diagnose(error)[0]["id"] == "juju-version"

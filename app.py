@@ -1,6 +1,6 @@
 # the web version
 import urllib.error
-
+from doctor import diagnose
 from flask import Flask, render_template, request
 
 from checker import check_charm, working_stable
@@ -34,6 +34,16 @@ def home():
             page["error"] = "Charmhub had a problem. Please try again."
     return render_template("index.html", **page)
 
+@app.route("/doctor", methods=["GET", "POST"])
+def doctor():
+    if request.method == "GET":
+        return render_template("doctor.html")
 
+    text = request.form.get("text", "")[:20000]
+    try:
+        issues = diagnose(text)
+    except urllib.error.URLError:
+        return render_template("doctor.html", error="Couldn't look that charm up on Charmhub. Please try again.")
+    return render_template("doctor.html", issues=issues, checked=True)
 if __name__ == "__main__":
     app.run(port=8000, debug=True)

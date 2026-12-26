@@ -55,7 +55,7 @@ def diagnose(text):
     found = find_issues(text)
     version_issue = diagnose_version(text)
     if version_issue:
-        found.____(version_issue)
+        found.append(version_issue)
     return found
 
 if __name__ == "__main__":

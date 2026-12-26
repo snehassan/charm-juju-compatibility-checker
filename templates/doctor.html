@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Juju Doctor</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 48px auto; padding: 0 20px; color: #222; line-height: 1.5; }
+    label { display: block; margin: 24px 0 4px; }
+    textarea { width: 100%; box-sizing: border-box; min-height: 180px; padding: 12px; border: 1px solid #888; border-radius: 6px; font: 14px/1.5 ui-monospace, monospace; }
+    button { font: inherit; margin-top: 12px; padding: 10px 16px; border: 0; border-radius: 6px; background: #222; color: white; cursor: pointer; }
+    pre { background: #f3f3f3; padding: 12px; border-radius: 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .note { color: #555; font-size: 14px; }
+    .error { color: #b3261e; }
+  </style>
+</head>
+<body>
+  <p><a href="/">Check a charm instead</a></p>
+  <h1>Juju Doctor</h1>
+  <p>Paste a Juju error to find out what went wrong and how to fix it.</p>
+
+  <form method="post" onsubmit="this.querySelector('button').textContent = 'Checking...'">
+    <label for="text">Your error</label>
+    <textarea id="text" name="text" maxlength="20000" required></textarea>
+    <p class="note">Remove any passwords or tokens first. We hide common ones, but can't catch them all.</p>
+    <button>Diagnose</button>
+  </form>
+
+  {% if error %}
+    <p class="error">{{ error }}</p>
+  {% endif %}
+
+  {% for issue in issues %}
+    <h2>{{ issue.diagnosis }}</h2>
+    <p>Try this, in order:</p>
+    {% for step in issue.fix %}
+      <pre>{{ step }}</pre>
+    {% endfor %}
+  {% endfor %}
+
+  {% if issues %}
+    <p class="note">Read each command before you run it, and replace anything in &lt;angle brackets&gt;.</p>
+  {% elif checked %}
+    <h2>I don't recognise this error yet</h2>
+    <p>These commands can show you more:</p>
+    <pre>juju status --relations</pre>
+    <pre>juju debug-log --replay --level ERROR</pre>
+  {% endif %}
+</body>
+</html>
