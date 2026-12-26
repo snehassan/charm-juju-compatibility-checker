@@ -1,6 +1,8 @@
 # the web version
 import urllib.error
 from doctor import diagnose
+from ai import diagnose_with_ai
+from redact import hide_secrets
 from flask import Flask, render_template, request
 
 from checker import check_charm, working_stable
@@ -39,11 +41,21 @@ def doctor():
     if request.method == "GET":
         return render_template("doctor.html")
 
-    text = request.form.get("text", "")[:20000]
+    text = hide_secrets(request.form.get("text", "")[:20000])
     try:
         issues = diagnose(text)
     except urllib.error.URLError:
         return render_template("doctor.html", error="Couldn't look that charm up on Charmhub. Please try again.")
-    return render_template("doctor.html", issues=issues, checked=True)
+
+    if not issues:
+        try:
+            answer = diagnose_with_ai(text)
+        except Exception as error:
+            print("AI problem:", type(error).__name__)
+            return render_template("doctor.html", error="This isn't on our list, and the AI is busy. Please try again in a minute.")
+        if answer:
+            issues = [answer]
+
+    return render_template("doctor.html", issues=issues, checked=True, text=text)
 if __name__ == "__main__":
     app.run(port=8000, debug=True)

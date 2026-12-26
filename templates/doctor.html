@@ -21,8 +21,8 @@
 
   <form method="post" onsubmit="this.querySelector('button').textContent = 'Checking...'">
     <label for="text">Your error</label>
-    <textarea id="text" name="text" maxlength="20000" required></textarea>
-    <p class="note">Remove any passwords or tokens first. We hide common ones, but can't catch them all.</p>
+        <textarea id="text" name="text" maxlength="20000" required>{{ text }}</textarea>
+    <p class="note">Remove any passwords or tokens first. We hide common ones, but can't catch them all. Errors we don't recognise are sent to an AI service (Groq).</p>
     <button>Diagnose</button>
   </form>
 
@@ -31,11 +31,22 @@
   {% endif %}
 
   {% for issue in issues %}
+    {% if issue.id == "ai" %}
+      <p class="note"><strong>AI suggestion.</strong> This error isn't on our list, so check each step against the docs before you run it.</p>
+    {% endif %}
     <h2>{{ issue.diagnosis }}</h2>
     <p>Try this, in order:</p>
     {% for step in issue.fix %}
       <pre>{{ step }}</pre>
     {% endfor %}
+    {% if issue.pages %}
+      <p>Docs used:</p>
+      <ul>
+        {% for title, url in issue.pages %}
+          <li><a href="{{ url.removesuffix('.md') }}/">{{ title }}</a></li>
+        {% endfor %}
+      </ul>
+    {% endif %}
   {% endfor %}
 
   {% if issues %}
