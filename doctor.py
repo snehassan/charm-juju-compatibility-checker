@@ -49,6 +49,13 @@ def diagnose_version(text):
         "fix": fix,
     }
 
+def diagnose(text):
+    found = find_issues(text)
+    version_issue = diagnose_version(text)
+    if version_issue:
+        found.____(version_issue)
+    return found
+
 if __name__ == "__main__":
     error = '''charm requires Juju version < 4.0.0, model has version 4.1.0 ERROR failed to deploy charm "postgresql-k8s"'''
     result = diagnose_version(error)

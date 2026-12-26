@@ -1,5 +1,4 @@
-from doctor import find_issues
-
+from doctor import find_issues, read_version_error
 
 def ids(text):
     return [issue["id"] for issue in find_issues(text)]
@@ -35,3 +34,13 @@ def test_unknown_error():
 
 def test_timeout_alone_is_not_a_storage_problem():
     assert ids("context deadline exceeded") == []
+
+
+def test_reads_charm_and_version():
+    error = '''charm requires Juju version < 4.0.0, model has version 4.1.0
+ERROR failed to deploy charm "postgresql-k8s"'''
+    assert read_version_error(error) == ("postgresql-k8s", "4.1.0")
+
+
+def test_other_errors_are_not_version_errors():
+    assert read_version_error("my cat sat on the keyboard") is None
