@@ -21,4 +21,31 @@ ISSUES = [
             "juju bootstrap my-k8s <a-new-name>",
         ],
     },
+    {
+        "id": "no-api-address",
+        "match": ["no controller API addresses"],
+        "diagnosis": "Juju can't reach the controller, usually because bootstrap was interrupted before it finished.",
+        "fix": [
+            "juju unregister <old-name>",
+            "juju bootstrap <your-cloud> <a-new-name>",
+        ],
+    },
+    {
+        "id": "apparmor-socket",
+        "match": ["socket: permission denied"],
+        "diagnosis": "Something is blocking your pods from using the network. On strict MicroK8s, it's often AppArmor, a Linux security tool.",
+        "fix": [
+            "sudo dmesg | grep DENIED",
+            "If you see apparmor=\"DENIED\" lines, reinstall MicroK8s with --classic. This deletes everything in your current MicroK8s.",
+        ],
+    },
+    {
+        "id": "pending-volume",
+        "match": ["binding volumes", "context deadline exceeded"],
+        "diagnosis": "Your pod is waiting for storage that isn't being created. The storage service is probably not running.",
+        "fix": [
+            "microk8s kubectl get pods -A",
+            "Check that the hostpath-provisioner pod says Running",
+        ],
+    },
 ]
