@@ -12,4 +12,13 @@ ISSUES = [
         "diagnosis": "A controller with this name is already on the cluster, often left over from a failed bootstrap.",
         "fix": ["juju bootstrap <your-cloud> <a-new-name>"],
     },
+    {
+        "id": "strict-microk8s",
+        "match": ["can only work with strictly confined microk8s"],
+        "diagnosis": "Juju's built-in microk8s shortcut only works with the strict version of MicroK8s, but you have the classic version.",
+        "fix": [
+            "microk8s config | juju add-k8s my-k8s --client",
+            "juju bootstrap my-k8s <a-new-name>",
+        ],
+    },
 ]
