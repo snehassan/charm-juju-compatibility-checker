@@ -3,6 +3,7 @@ import re
 from checker import check_charm, working_stable
 from known_issues import ISSUES
 from rules import parse_version
+from redact import hide_secrets
 
 
 def find_issues(text):
@@ -50,6 +51,7 @@ def diagnose_version(text):
     }
 
 def diagnose(text):
+    text = hide_secrets(text)
     found = find_issues(text)
     version_issue = diagnose_version(text)
     if version_issue:
